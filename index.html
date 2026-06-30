@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIN208 — Exam Prep Quiz</title>
+<style>
+  :root{
+    --ink:#1b1b16;
+    --paper:#faf7ef;
+    --paper-deep:#f1ecdf;
+    --green:#163a2e;
+    --green-deep:#0d2620;
+    --gold:#b8902f;
+    --gold-soft:#e7d6a8;
+    --red:#8c2f23;
+    --line:#d8d0bb;
+    --muted:#6b6657;
+    font-size:16px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:Georgia,'Times New Roman',serif;
+    line-height:1.5;
+    padding-bottom:80px;
+  }
+  .masthead{
+    background:var(--green);
+    color:var(--paper);
+    padding:22px 20px 18px;
+    position:sticky;
+    top:0;
+    z-index:50;
+    box-shadow:0 2px 10px rgba(0,0,0,0.25);
+  }
+  .masthead-inner{
+    max-width:780px;
+    margin:0 auto;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  .masthead h1{
+    margin:0 0 2px;
+    font-size:1.5rem;
+    letter-spacing:0.02em;
+    font-weight:700;
+  }
+  .masthead .sub{
+    margin:0;
+    font-family:'Helvetica Neue',Arial,sans-serif;
+    font-size:0.72rem;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--gold-soft);
+  }
+  .timer-box{
+    font-family:'Courier New',monospace;
+    background:var(--green-deep);
+    border:1px solid #2a5446;
+    border-radius:4px;
+    padding:8px 16px;
+    min-width:128px;
+    text-align:center;
+  }
+  .timer-box .label{
+    font-family:'Helvetica Neue',Arial,sans-serif;
+    font-size:0.6rem;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--gold-soft);
+    display:block;
+    margin-bottom:2px;
+  }
+  .timer-box .clock{
+    font-size:1.4rem;
+    font-weight:700;
+    color:var(--paper);
+    letter-spacing:0.04em;
+  }
+  .timer-box.low .clock{ color:#e8a89c; }
+  .progress-wrap{
+    max-width:780px;
+    margin:0 auto;
+    padding:10px 20px 0;
+  }
+  .progress-track{
+    height:4px;
+    background:var(--paper-deep);
+    border-radius:2px;
+    overflow:hidden;
+    margin-top:14px;
+  }
+  .progress-fill{
+    height:100%;
+    width:0%;
+    background:var(--gold);
+    transition:width .25s ease;
+  }
+  .progress-text{
+    font-family:'Helvetica Neue',Arial,sans-serif;
+    font-size:0.72rem;
+    color:var(--muted);
+    letter-spacing:0.06em;
+    margin:6px 2px 0;
+    display:flex;
+    justify-content:space-between;
+  }
+  main{
+    max-width:780px;
+    margin:0 auto;
+    padding:24px 20px 10px;
+  }
+  .intro{
+    border-bottom:1px solid var(--line);
+    padding-bottom:18px;
+    margin-bottom:8px;
+  }
+  .intro p{
+    color:var(--muted);
+    font-size:0.95rem;
+    margin:0;
+  }
+  .section-divider{
+    margin:34px 0 18px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .section-divider .tag{
+    font-family:'Helvetica Neue',Arial,sans-serif;
+    font-size:0.68rem;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--green);
+    background:var(--gold-soft);
+    border:1px solid var(--gold);
+    padding:3px 10px;
+    border-radius:3px;
+    white-space:nowrap;
+  }
+  .section-divider .rule{
+    flex:1;
+    height:1px;
+    background:var(--line);
+  }
+  .q-card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-left:4px solid var(--green);
+    border-radius:3px;
+    padding:18px 20px;
+    margin-bottom:14px;
+  }
+  .q-card.answered{ border-left-color:var(--gold); }
+  .q-num{
+    font-family:'Helvetica Neue',Arial,sans-serif;
+    font-size:0.7rem;
+    letter-spacing:0.08em;
+    color:var(--muted);
+    text-transform:uppercase;
+    margin-bottom:4px;
+  }
+  .q-text{
+    font-size:1.04rem;
+    font-weight:700;
+    margin:0 0 12px;
+  }
+  .options{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .opt{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    padding:9px 12px;
+    border:1px solid var(--line);
+    border-radius:4px;
+    cursor:pointer;
+    background:var(--paper);
+    transition:background .15s, border-color .15s;
+    font-size:0.95rem;
+  }
+  .opt:hover{ background:var(--paper-deep); }
+  .opt input{ margin-top:3px; accent-color:var(--green); }
+  .opt.selected{
+    background:var(--gold-soft);
+    border-color:var(--gold);
+  }
+  .letter{
+    font-family:'Helvetica Neue',Arial,sans-serif;
+    font-weight:700;
+    color:var(--green);
+    min-width:16px;
+  }
+  .submit-bar{
+    position:sticky;
+    bottom:0;
+    background:linear-gradient(to top, var(--paper) 60%, rgba(250,247,239,0));
+    padding:24px 20px 14px;
+    text-align:center;
+  }
+  #submitBtn{
+    font-family:'Helvetica Neue',Arial,sans-serif;
+    background:var(--green);
+    color:var(--paper);
+    border:none;
+    padding:14px 38px;
+    font-size:0.95rem;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    border-radius:3px;
+    cursor:pointer;
+    box-shadow:0 3px 10px rgba(0,0,0,0.2);
+  }
+  #submitBtn:hover{ background:var(--green-deep); }
+  #submitBtn:focus-visible, .opt input:focus-visible{
+    outline:3px solid var(--gold);
+    outline-offset:2px;
+  }
+  .hint{
+    font-family:'Helvetica Neue',Arial,sans-serif;
+    font-size:0.72rem;
+    color:var(--muted);
+    margin-top:8px;
+  }
+
+  /* Results */
+  #results{ display:none; }
+  .score-card{
+    background:var(--green);
+    color:var(--paper);
+    border-radius:4px;
+    padding:28px 24px;
+    text-align:center;
+    margin-bottom:30px;
+  }
+  .score-card .big{
+    font-size:3rem;
+    font-weight:700;
+    color:var(--gold-soft);
+    line-height:1;
+  }
+  .score-card .of{
+    font-family:'Helvetica Neue',Arial,sans-serif;
+    font-size:0.8rem;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--paper);
+    opacity:0.8;
+    margin-top:6px;
+  }
+  .score-card .verdict{
+    margin-top:14px;
+    font-style:italic;
+    font-size:1rem;
+  }
+  .review-item{
+    border:1px solid var(--line);
+    border-left:4px solid var(--green);
+    border-radius:3px;
+    padding:16px 18px;
+    margin-bottom:10px;
+    background:#fff;
+  }
+  .review-item.wrong{ border-left-color:var(--red); }
+  .review-item .q-text{ margin-bottom:8px; }
+  .answer-line{
+    font-family:'Helvetica Neue',Arial,sans-serif;
+    font-size:0.9rem;
+    margin:3px 0;
+  }
+  .answer-line.correct-ans{ color:var(--green); font-weight:700; }
+  .answer-line.your-ans-wrong{ color:var(--red); }
+  .answer-line .lbl{
+    font-size:0.68rem;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-right:6px;
+  }
+  .explain{
+    font-size:0.88rem;
+    color:var(--muted);
+    margin-top:6px;
+    font-style:italic;
+  }
+  #quizForm.locked .opt{ pointer-events:none; }
+  #quizForm.locked .opt input{ display:none; }
+  @media (max-width:520px){
+    .masthead h1{ font-size:1.2rem; }
+    .timer-box{ min-width:104px; padding:6px 10px;}
+    .timer-box .clock{ font-size:1.15rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="masthead">
+  <div class="masthead-inner">
+    <div>
+      <h1>LIN208 Exam Prep</h1>
+      <p class="sub">Linguistic Situations in Nigeria · 60 Questions</p>
+    </div>
+    <div class="timer-box" id="timerBox">
+      <span class="label">Time Left</span>
+      <span class="clock" id="clock">20:00</span>
+    </div>
+  </div>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="progress-text">
+    <span id="progressText">0 of 60 answered</span>
+    <span>Pass mark suggestion: 36/60 (60%)</span>
+  </div>
+</div>
+
+<main>
+  <div class="intro">
+    <p>Answer all 60 questions, then hit Submit (or let the clock run out — it auto-submits). Your score and a full answer key with explanations appear right after.</p>
+  </div>
+
+  <form id="quizForm"></form>
+
+  <div class="submit-bar">
+    <button id="submitBtn" type="button">Submit Quiz</button>
+    <div class="hint">Unanswered questions are marked wrong — no penalty beyond that.</div>
+  </div>
+
+  <div id="results">
+    <div class="score-card">
+      <div class="big" id="scoreBig">0/60</div>
+      <div class="of" id="scorePct">0%</div>
+      <div class="verdict" id="verdict"></div>
+    </div>
+    <div id="reviewList"></div>
+  </div>
+</main>
+
+<script>
+const QUESTIONS = [
+{s:"Introduction & Shapers of Linguistic Complexity", q:"Nigeria is home to how many indigenous languages, according to common estimates?", o:["Over 100","Over 250","Over 500","Over 1000"], a:2},
+{s:"Introduction & Shapers of Linguistic Complexity", q:"Which of these is NOT listed as one of the four key historical shapers of Nigeria's linguistic complexity?", o:["Migration","Trade","Inter-ethnic contact","Climate change"], a:3},
+{s:"Introduction & Shapers of Linguistic Complexity", q:"Which city is cited as an example where migration intensified linguistic contact and gave rise to hybrid communication forms?", o:["Kano","Lagos","Enugu","Ibadan"], a:1},
+{s:"Introduction & Shapers of Linguistic Complexity", q:"Which language emerged as the dominant trade lingua franca in northern Nigeria?", o:["Yoruba","Igbo","Hausa","Efik"], a:2},
+{s:"Introduction & Shapers of Linguistic Complexity", q:"Nigerian Pidgin originally developed primarily through contact between:", o:["Hausa and Igbo","English and local languages along the coast","Arabic and Hausa","French and Yoruba"], a:1},
+{s:"Introduction & Shapers of Linguistic Complexity", q:"Colonialism's main linguistic legacy in Nigeria was:", o:["Eliminating indigenous languages","Institutionalizing English as the language of administration, education, and law","Banning Pidgin","Standardizing all indigenous languages"], a:1},
+{s:"Introduction & Shapers of Linguistic Complexity", q:"Inter-ethnic contact promotes which two linguistic behaviours mentioned in the notes?", o:["Code-switching and code-mixing","Diglossia and creolization only","Language death and shift only","None of the above"], a:0},
+{s:"Introduction & Shapers of Linguistic Complexity", q:"According to the notes, language in Nigeria functions as:", o:["Only a tool for communication","A tool for communication and a marker of identity/ethnicity","Only a political symbol","An obsolete colonial relic"], a:1},
+
+{s:"Multilingualism: Factors & Types", q:"Who is credited in the notes with identifying factors behind the birth and growth of multilingualism?", o:["Greenberg","Cenoz and Gorter (2011)","Ryan et al.","Sterk and Bennett"], a:1},
+{s:"Multilingualism: Factors & Types", q:"Which is NOT listed as a factor contributing to multilingualism?", o:["Imperialism","Religious pilgrimage/itinerancy","Migration","Monolingual education policy"], a:3},
+{s:"Multilingualism: Factors & Types", q:"The key difference between colonialism and imperialism, per the notes, is:", o:["They are identical","Imperialism always involves direct political rule while colonialism doesn't","Imperialism can operate through indirect control, trade dominance, or cultural influence without direct rule","Colonialism only affects Asia"], a:2},
+{s:"Multilingualism: Factors & Types", q:"Simultaneous multilingualism refers to:", o:["Learning languages one after another","Learning multiple languages at the same time, usually from childhood","Losing a language over time","Understanding but not speaking a language"], a:1},
+{s:"Multilingualism: Factors & Types", q:"Sequential multilingualism refers to:", o:["Learning languages one after another","Learning all languages simultaneously","Equal proficiency in all languages","None of the above"], a:0},
+{s:"Multilingualism: Factors & Types", q:"Additive multilingualism is best described as:", o:["Losing the first language when learning a new one","Gaining a new language while keeping/valuing the first","Speaking only one language","Understanding multiple languages passively"], a:1},
+{s:"Multilingualism: Factors & Types", q:"Subtractive multilingualism occurs when:", o:["A new language is added without cost","The first language is gradually lost/reduced due to a more dominant language","Two languages are equally maintained","A person becomes monolingual at birth"], a:1},
+{s:"Multilingualism: Factors & Types", q:"Balanced multilingualism describes someone who:", o:["Is more fluent in one language than others","Has equal or near-equal proficiency in two or more languages","Can only understand, not speak","Learns languages sequentially"], a:1},
+{s:"Multilingualism: Factors & Types", q:"Receptive (passive) multilingualism means a person:", o:["Can speak and write fluently in multiple languages","Can understand multiple languages but not necessarily speak/write them fluently","Has lost their first language","Only speaks one official language"], a:1},
+{s:"Multilingualism: Factors & Types", q:"Functional multilingualism refers to:", o:["Using different languages for different purposes/domains (e.g., home, school, office)","Speaking one language for everything","Losing fluency over time","Equal proficiency in all languages"], a:0},
+{s:"Multilingualism: Factors & Types", q:"Institutional multilingualism occurs when:", o:["A single person speaks many languages","Institutions like government or schools officially recognize and use multiple languages","Only minority languages are recognized","English is the sole institutional language"], a:1},
+{s:"Multilingualism: Factors & Types", q:"Societal multilingualism is defined as:", o:["One person speaking many languages","Multiple languages existing within a society/community, used for different functions","The death of minority languages","A government policy banning local languages"], a:1},
+
+{s:"Classification of Nigerian Languages", q:"The majority of Nigerian languages belong to which phylum?", o:["Afroasiatic","Niger-Congo-Kordofanian (Niger-Congo branch)","Nilo-Saharan","Khoisan"], a:1},
+{s:"Classification of Nigerian Languages", q:"Which phylum is NOT represented at all within Nigeria, per the notes?", o:["Niger-Congo","Afroasiatic","Nilo-Saharan","Khoisan"], a:3},
+{s:"Classification of Nigerian Languages", q:"Hausa belongs to which branch/phylum?", o:["Niger-Congo","Chadic branch of Afroasiatic","Nilo-Saharan","Mande"], a:1},
+{s:"Classification of Nigerian Languages", q:"Which language(s) represent the Nilo-Saharan phylum in Nigeria?", o:["Hausa only","Yoruba and Igbo","Kanuri, Dendi, and Zarma","Fulani"], a:2},
+{s:"Classification of Nigerian Languages", q:"The West Atlantic sub-branch of Niger-Congo in Nigeria is represented by:", o:["Hausa","Fulani (Fulfulde)","Igbo","Edo"], a:1},
+{s:"Classification of Nigerian Languages", q:"The only non-Chadic Afroasiatic language in Nigeria is:", o:["Kanuri","Shuwa Arabic","Fulfulde","Tiv"], a:1},
+{s:"Classification of Nigerian Languages", q:"Sociolinguistically (by numerical strength), Nigerian languages are broadly classified into:", o:["Indigenous and foreign","Majority and minority languages","Northern and southern","Written and unwritten"], a:1},
+{s:"Classification of Nigerian Languages", q:"Nigeria's three core 'majority languages' are:", o:["Hausa, Fulfulde, Kanuri","Hausa, Yoruba, Igbo","Yoruba, Edo, Tiv","Igbo, Efik, Ibibio"], a:1},
+{s:"Classification of Nigerian Languages", q:"Which of these is listed as a 'second-tier regional majority' language?", o:["Tiv","Hausa","Yoruba","Igbo"], a:0},
+{s:"Classification of Nigerian Languages", q:"Which of these is classified as a minority language in the notes?", o:["Hausa","Yoruba","Idoma","Igbo"], a:2},
+
+{s:"English and Pidgin", q:"English became Nigeria's official language primarily because of:", o:["Pre-colonial trade","British colonial rule","UN mandate","Igbo influence"], a:1},
+{s:"English and Pidgin", q:"In Nigeria, English's dominance can sometimes lead to:", o:["Stronger indigenous languages","Marginalization of indigenous languages in formal/elite domains","The disappearance of Pidgin","None of the above"], a:1},
+{s:"English and Pidgin", q:"Nigerian Pidgin is most associated with:", o:["Formal government documentation","Identity, humour, and everyday informal interaction","International diplomacy","The judiciary"], a:1},
+{s:"English and Pidgin", q:"Which cities are cited as places where over 70% of adults fluently use Pidgin English?", o:["Lagos and Abuja","Kano and Sokoto","Benin City, Warri, Sapele, Onitsha, Port Harcourt, Calabar","Ibadan and Ife"], a:2},
+{s:"English and Pidgin", q:"According to the notes, which two communities show evidence of Pidgin English creolizing at a 'community' level?", o:["Lagos and Abuja","Warri and Sapele","Kano and Maiduguri","Enugu and Owerri"], a:1},
+{s:"English and Pidgin", q:"The notes describe Nigerian Pidgin as moving toward:", o:["Extinction","Creolization, with emerging native speakers","Becoming the sole official language","Replacing Arabic"], a:1},
+{s:"English and Pidgin", q:"Despite its popularity, Nigerian Pidgin still:", o:["Has full official status","Lacks official status and is sometimes stigmatized in formal contexts","Is banned in media","Has a standardized orthography used nationwide"], a:1},
+{s:"English and Pidgin", q:"Arabic's importance in Nigeria is mainly tied to:", o:["Trade with Europe","The Islamic religion, spread by Fulani Jihad warriors in the 19th century","Colonial administration","Academic science"], a:1},
+
+{s:"Evolvement of Hausa, Igbo & Yoruba", q:"The restructuring of Nigeria into three regions (North, East, West) followed which constitution?", o:["1954 Lyttleton Constitution","1947 Richards Constitution","1979 Constitution","1999 Constitution"], a:1},
+{s:"Evolvement of Hausa, Igbo & Yoruba", q:"In the North, the next largest linguistic group after Hausa/Fulani was:", o:["Igbo","Yoruba","Kanuri (about 7.5%)","Tiv"], a:2},
+{s:"Evolvement of Hausa, Igbo & Yoruba", q:"Hausa's spread as lingua franca was helped by all of these EXCEPT:", o:["Use by Fulani conquerors for Emirate administration","Translation of the Koran and Koranic law into Hausa","Status as a regional official language alongside English","A complete lack of dialect variation"], a:3},
+{s:"Evolvement of Hausa, Igbo & Yoruba", q:"How many broad dialects of Hausa are recognized?", o:["1","3","12","50"], a:1},
+{s:"Evolvement of Hausa, Igbo & Yoruba", q:"Standard Hausa is based on which dialect?", o:["Sokoto","Katsina","Kano","Zamfara"], a:2},
+{s:"Evolvement of Hausa, Igbo & Yoruba", q:"In the West, the Yoruba-speaking group made up roughly what percentage of the regional population?", o:["50%","Over 80%","37%","22%"], a:1},
+{s:"Evolvement of Hausa, Igbo & Yoruba", q:"Which group was the second largest in the Western region, after Yoruba?", o:["Igbo","Edo (about 7%)","Hausa","Tiv"], a:1},
+{s:"Evolvement of Hausa, Igbo & Yoruba", q:"A major reason Yoruba could not spread as far as Hausa was:", o:["Too few dialects","Lack of a unifying religious/cultural framework like Islam in the North, plus the Benin Empire's counter-influence","No standard dialect existed","It was banned by colonial authorities"], a:1},
+{s:"Evolvement of Hausa, Igbo & Yoruba", q:"The standard Yoruba dialect is based on:", o:["Ijesha","Ekiti","Oyo","Ondo"], a:2},
+{s:"Evolvement of Hausa, Igbo & Yoruba", q:"How many regional dialects of Igbo are estimated to exist?", o:["3","12","No less than 50","Over 200"], a:2},
+{s:"Evolvement of Hausa, Igbo & Yoruba", q:"'Central Igbo', the basis for much written Igbo, is an eclectic combination drawing mainly from:", o:["Ika and Ukuanni","Onicha and Owerri/Ohuhu","Ikwerre and Izzi","Awka and Nsukka only"], a:1},
+{s:"Evolvement of Hausa, Igbo & Yoruba", q:"The Mid-Western region was created in which year, separating it from the former Western region?", o:["1947","1960","1963","1967"], a:2},
+
+{s:"Attitudes Towards Nigerian Languages", q:"Language attitudes are traditionally defined (Ryan et al. 1982) as:", o:["Purely grammatical judgments","Any affective, cognitive, or behavioural index of evaluative reactions toward language varieties and their speakers","Government policies only","A measure of vocabulary size"], a:1},
+{s:"Attitudes Towards Nigerian Languages", q:"An exoglossic language is one that:", o:["Originates within the speech community","Originates outside a country/community but is adopted for official or wider use","Has no speakers left","Is always a minority language"], a:1},
+{s:"Attitudes Towards Nigerian Languages", q:"An endoglossic language is:", o:["A foreign import","An indigenous/native language used within its original speech community","Always the official language","A dead language"], a:1},
+{s:"Attitudes Towards Nigerian Languages", q:"Which is NOT listed as one of the six factors influencing language attitudes?", o:["Colonial history","Education","Climate","Media and technology"], a:2},
+{s:"Attitudes Towards Nigerian Languages", q:"The National Policy on Education in Nigeria recommends mother-tongue instruction at which level?", o:["University","Lower primary level","Secondary school only","Adult literacy programs only"], a:1},
+{s:"Attitudes Towards Nigerian Languages", q:"Which is listed as a POSITIVE attitude factor toward Nigerian languages?", o:["Belief that indigenous languages are inferior","Pride in indigenous literature and oral tradition","Preference for English in schools","Social prestige tied to English"], a:1},
+{s:"Attitudes Towards Nigerian Languages", q:"Which is listed as a NEGATIVE attitude factor toward Nigerian languages?", o:["Political and national recognition","Preservation efforts","Perception of indigenous languages as inferior to English","Positive attitudes toward Pidgin"], a:2},
+{s:"Attitudes Towards Nigerian Languages", q:"Urbanisation contributes to negative attitudes mainly by:", o:["Increasing indigenous-language broadcasting","Encouraging language shift toward English/Pidgin in cities","Improving minority language documentation","None of the above"], a:1},
+{s:"Attitudes Towards Nigerian Languages", q:"According to the notes, what often happens to minority languages amid dominant-language pressure?", o:["They automatically become official languages","Parents may avoid teaching them, leading to gradual abandonment","They always survive unaffected","They replace Hausa, Yoruba, and Igbo"], a:1},
+{s:"Attitudes Towards Nigerian Languages", q:"A key reason negative attitudes persist despite a supportive education policy is:", o:["Strong government funding and enforcement","Weak implementation: insufficient materials, trained teachers, and funding","Universal indigenous-language fluency","A total ban on English in schools"], a:1}
+];
+
+const TOTAL_SECONDS = 20 * 60;
+let remaining = TOTAL_SECONDS;
+let timerInterval = null;
+let submitted = false;
+
+const form = document.getElementById('quizForm');
+const progressFill = document.getElementById('progressFill');
+const progressText = document.getElementById('progressText');
+
+function buildQuiz(){
+  let currentSection = "";
+  QUESTIONS.forEach((item, idx) => {
+    if(item.s !== currentSection){
+      currentSection = item.s;
+      const div = document.createElement('div');
+      div.className = 'section-divider';
+      div.innerHTML = `<span class="tag">${currentSection}</span><span class="rule"></span>`;
+      form.appendChild(div);
+    }
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = 'card' + idx;
+
+    const numEl = document.createElement('div');
+    numEl.className = 'q-num';
+    numEl.textContent = 'Question ' + (idx + 1) + ' of ' + QUESTIONS.length;
+    card.appendChild(numEl);
+
+    const qEl = document.createElement('p');
+    qEl.className = 'q-text';
+    qEl.textContent = item.q;
+    card.appendChild(qEl);
+
+    const optsWrap = document.createElement('div');
+    optsWrap.className = 'options';
+    const letters = ['A','B','C','D'];
+    item.o.forEach((optText, oi) => {
+      const label = document.createElement('label');
+      label.className = 'opt';
+      label.id = 'opt' + idx + '_' + oi;
+      label.innerHTML = `<span class="letter">${letters[oi]}</span><span class="opt-body">${optText}</span>`;
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'q' + idx;
+      input.value = oi;
+      input.addEventListener('change', () => selectOption(idx, oi));
+      label.prepend(input);
+      optsWrap.appendChild(label);
+    });
+    card.appendChild(optsWrap);
+    form.appendChild(card);
+  });
+}
+
+function selectOption(qIdx, oIdx){
+  for(let i=0;i<4;i++){
+    const el = document.getElementById('opt'+qIdx+'_'+i);
+    if(el) el.classList.toggle('selected', i === oIdx);
+  }
+  document.getElementById('card'+qIdx).classList.add('answered');
+  updateProgress();
+}
+
+function updateProgress(){
+  const answered = QUESTIONS.filter((_, i) => getSelected(i) !== null).length;
+  progressFill.style.width = (answered / QUESTIONS.length * 100) + '%';
+  progressText.textContent = answered + ' of ' + QUESTIONS.length + ' answered';
+}
+
+function getSelected(idx){
+  const inputs = document.getElementsByName('q'+idx);
+  for(const input of inputs){
+    if(input.checked) return parseInt(input.value, 10);
+  }
+  return null;
+}
+
+function formatTime(sec){
+  const m = Math.floor(sec/60).toString().padStart(2,'0');
+  const s = (sec%60).toString().padStart(2,'0');
+  return m + ':' + s;
+}
+
+function startTimer(){
+  const clock = document.getElementById('clock');
+  const box = document.getElementById('timerBox');
+  timerInterval = setInterval(() => {
+    remaining--;
+    clock.textContent = formatTime(Math.max(remaining,0));
+    if(remaining <= 300) box.classList.add('low');
+    if(remaining <= 0){
+      clearInterval(timerInterval);
+      gradeQuiz(true);
+    }
+  }, 1000);
+}
+
+function gradeQuiz(autoSubmitted){
+  if(submitted) return;
+  submitted = true;
+  clearInterval(timerInterval);
+  form.classList.add('locked');
+  document.getElementById('submitBtn').disabled = true;
+  document.getElementById('submitBtn').textContent = 'Submitted';
+  document.getElementById('submitBtn').style.opacity = '0.6';
+
+  let score = 0;
+  const reviewList = document.getElementById('reviewList');
+  reviewList.innerHTML = '';
+  const letters = ['A','B','C','D'];
+
+  QUESTIONS.forEach((item, idx) => {
+    const sel = getSelected(idx);
+    const correct = sel === item.a;
+    if(correct) score++;
+
+    const div = document.createElement('div');
+    div.className = 'review-item' + (correct ? '' : ' wrong');
+    let html = `<div class="q-num">Question ${idx+1} — ${item.s}</div>`;
+    html += `<p class="q-text">${item.q}</p>`;
+    if(sel === null){
+      html += `<div class="answer-line your-ans-wrong"><span class="lbl">Your answer</span>No answer given</div>`;
+    } else if(!correct){
+      html += `<div class="answer-line your-ans-wrong"><span class="lbl">Your answer</span>${letters[sel]}. ${item.o[sel]}</div>`;
+    }
+    html += `<div class="answer-line correct-ans"><span class="lbl">Correct answer</span>${letters[item.a]}. ${item.o[item.a]}</div>`;
+    div.innerHTML = html;
+    reviewList.appendChild(div);
+  });
+
+  const pct = Math.round((score / QUESTIONS.length) * 100);
+  document.getElementById('scoreBig').textContent = score + '/' + QUESTIONS.length;
+  document.getElementById('scorePct').textContent = pct + '%' + (autoSubmitted ? ' · time expired' : '');
+  let verdict = '';
+  if(pct >= 85) verdict = "Excellent — you know this material cold. Light review only.";
+  else if(pct >= 70) verdict = "Solid grasp. Revisit the sections you missed before tomorrow.";
+  else if(pct >= 50) verdict = "Middling. Go back over the dialect counts, classification, and attitude factors.";
+  else verdict = "Needs real review tonight — focus on the missed sections below.";
+  document.getElementById('verdict').textContent = verdict;
+
+  document.getElementById('results').style.display = 'block';
+  document.getElementById('results').scrollIntoView({behavior:'smooth'});
+}
+
+document.getElementById('submitBtn').addEventListener('click', () => gradeQuiz(false));
+
+buildQuiz();
+updateProgress();
+document.getElementById('clock').textContent = formatTime(remaining);
+startTimer();
+</script>
+
+</body>
+</html>
